@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-era="stone">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Age of War</title>
+  <meta name="description" content="Defend your base across the ages in this strategic tug-of-war game. Spawn units, upgrade your army, and conquer through Stone, Medieval, Industrial, Modern, and Future eras.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="gameWrapper">
+    <div id="gameContainer">
+      <canvas id="game" width="900" height="500"></canvas>
+
+      <!-- Top HUD Bar -->
+      <div id="hud-top">
+        <div id="hud-resources">
+          <div class="resource-item" id="res-hp">
+            <span class="resource-icon">❤️</span>
+            <span class="resource-value" id="baseHp">100</span>
+            <div class="resource-bar"><div class="resource-bar-fill" id="hpBarFill"></div></div>
+          </div>
+          <div class="resource-item" id="res-gold">
+            <span class="resource-icon">⭐</span>
+            <span class="resource-value" id="gold">200</span>
+          </div>
+          <div class="resource-item" id="res-gps">
+            <span class="resource-icon">⚡</span>
+            <span class="resource-value" id="gpsDisplay">0</span>
+            <span class="resource-label">/s</span>
+          </div>
+          <div class="resource-item" id="res-enemy">
+            <span class="resource-icon enemy-icon">💀</span>
+            <span class="resource-value" id="enemyHpDisplay">100</span>
+          </div>
+        </div>
+        <div id="hud-info">
+          <div id="hud-era">
+            <span class="era-label" id="eraName">Stone Age</span>
+            <span class="era-number" id="ageDisplay">I</span>
+          </div>
+          <div id="hud-wave-info">
+            <span class="wave-label">Wave</span>
+            <span class="wave-number" id="waveDisplay">0</span>
+          </div>
+          <div id="hud-diff" class="hud-badge"></div>
+          <div id="hud-ach" class="hud-badge">🏆 <span id="achCount">0</span>/21</div>
+        </div>
+      </div>
+
+      <!-- Wave Progress Bar -->
+      <div id="waveProgressBar">
+        <div class="wave-bar-fill" id="waveFill"></div>
+        <span class="wave-bar-label" id="waveBarLabel"></span>
+      </div>
+
+      <!-- Upgrade Panel (slide-out from top) -->
+      <div id="upgradePanel">
+        <div id="upgradeToggle">⚙ Upgrades</div>
+        <div id="upgradeGrid"></div>
+      </div>
+
+      <!-- Bottom HUD -->
+      <div id="hud-bottom">
+        <div id="hud-units">
+          <div id="unitPanel"></div>
+          <div id="controlsHint">
+            <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Spawn &nbsp;<kbd>H</kbd> Hero &nbsp;<kbd>A</kbd> Age Up &nbsp;<kbd>S</kbd> Auto &nbsp;<kbd>P</kbd> Pause &nbsp;<kbd>T</kbd> Achievements
+          </div>
+          <div id="waveCountdown"></div>
+        </div>
+        <div id="hud-actions">
+          <button id="ageBtn" class="action-btn age-btn">
+            <span class="btn-label">Advance Age</span>
+            <span class="btn-cost" id="ageCost">⭐ 300</span>
+          </button>
+          <button id="autoSpawnBtn" class="action-btn auto-btn">AUTO: OFF</button>
+        </div>
+      </div>
+
+      <!-- Game Over Screen -->
+      <div id="gameOver">
+        <div class="go-backdrop"></div>
+        <div class="go-content">
+          <h1 id="resultTitle">DEFEAT</h1>
+          <p id="resultMsg">Your base has fallen.</p>
+          <div id="gameOverStats"></div>
+          <button id="playAgainBtn" class="go-btn">PLAY AGAIN</button>
+        </div>
+      </div>
+
+      <!-- Achievement Log -->
+      <div id="achLog">
+        <div class="ach-log-header">
+          <h2>ACHIEVEMENTS <span id="achLogCount"></span></h2>
+          <span class="ach-close-hint">Press [T] to close</span>
+        </div>
+        <div id="achLogList"></div>
+      </div>
+
+      <!-- Achievement Popup (injected dynamically) -->
+
+      <!-- Start Screen -->
+      <div id="startScreen">
+        <div class="start-bg"></div>
+        <div class="start-content">
+          <h1 class="game-title">
+            <span class="title-char a1">A</span><span class="title-char a2">G</span><span class="title-char a3">E</span>
+            <span class="title-space">&nbsp;</span>
+            <span class="title-char a4">O</span><span class="title-char a5">F</span>
+            <span class="title-space">&nbsp;</span>
+            <span class="title-char a1">W</span><span class="title-char a2">A</span><span class="title-char a3">R</span>
+          </h1>
+          <div class="subtitle">DEFEND YOUR BASE ACROSS THE AGES</div>
+          <div class="ages-list">
+            <span data-age="stone">STONE</span>
+            <span data-age="medieval">MEDIEVAL</span>
+            <span data-age="industrial">INDUSTRIAL</span>
+            <span data-age="modern">MODERN</span>
+            <span data-age="future">FUTURE</span>
+          </div>
+          <div id="diffSelector">
+            <div class="diff-label">SELECT DIFFICULTY</div>
+            <div id="diffButtons">
+              <button class="diff-btn" data-diff="easy">EASY<div class="diff-desc">Relaxed pace</div></button>
+              <button class="diff-btn selected" data-diff="normal">NORMAL<div class="diff-desc">Standard challenge</div></button>
+              <button class="diff-btn" data-diff="hard">HARD<div class="diff-desc">Tougher enemies</div></button>
+              <button class="diff-btn" data-diff="insane">INSANE<div class="diff-desc">Extreme advantage</div></button>
+            </div>
+          </div>
+          <div id="unitPreview">
+            <div class="preview-label">UNIT ROSTER</div>
+            <div id="previewColumns">
+              <div class="preview-col">
+                <div class="preview-col-header melee">⚔ MELEE</div>
+                <div id="meleePreview"></div>
+              </div>
+              <div class="preview-col">
+                <div class="preview-col-header ranged">🏹 RANGED</div>
+                <div id="rangedPreview"></div>
+              </div>
+              <div class="preview-col">
+                <div class="preview-col-header support">🛡 SUPPORT</div>
+                <div id="supportPreview"></div>
+              </div>
+            </div>
+          </div>
+          <button id="startBtn">START</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme & Fullscreen Controls -->
+    <div id="globalControls">
+      <button id="themeToggle" title="Toggle Light/Dark Mode">🌙</button>
+      <button id="fullscreenBtn" title="Fullscreen">⛶</button>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
